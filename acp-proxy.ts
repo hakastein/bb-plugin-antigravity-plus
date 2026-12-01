@@ -791,6 +791,10 @@ export class AgyAcpProxy {
           if (typeof params.sessionId === "string") {
             this.sessions.delete(params.sessionId);
             this.cancelledSessions.delete(params.sessionId);
+            this.deniedSessions.delete(params.sessionId);
+            for (const [id, request] of this.permissionRequests) {
+              if (request.sessionId === params.sessionId) this.permissionRequests.delete(id);
+            }
           }
           break;
         case "session/load":

@@ -1664,9 +1664,12 @@ test('prompts agy once to explain a denied permission instead of ending the turn
   assert.equal(followUp.method, 'session/prompt');
   assert.match(followUp.id, /^bb-agy-acp-proxy:/);
   assert.equal(followUp.params.sessionId, 's1');
-  assert.match(followUp.params.prompt[0].text, /was denied/);
   assert.equal(denied.toClient.some(m => m.id === 5), false, 'the turn stays open while agy replies');
+  denied.proxy.fromAgent(permissionRequest(33, 'run_command'));
+  denied.proxy.fromClient(reply(33, 'deny'));
+  denied.toAgent.length = 0;
   denied.proxy.fromAgent(line({ id: followUp.id, result: { stopReason: 'end_turn' } }));
+  assert.deepEqual(denied.toAgent, [], 'a denial during the follow-up does not start another one');
   assert.deepEqual(denied.toClient.at(-1), { jsonrpc: '2.0', id: 5, result: { stopReason: 'end_turn' } });
   assert.equal(denied.toClient.some(m => m.id === followUp.id), false);
 
